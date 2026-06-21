@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phòng Thí Nghiệm Ảo: Kim loại tác dụng với phi kim</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Lexend', sans-serif;
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Glow animation */
+    @keyframes glow-mg {
+      0%, 100% { filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.9)); opacity: 1; }
+      50% { filter: drop-shadow(0 0 50px rgba(255, 255, 255, 1)); opacity: 0.85; }
+    }
+    .magnesium-glow {
+      animation: glow-mg 1.2s infinite;
+    }
+
+    /* Flame animation */
+    @keyframes flicker {
+      0%, 100% { transform: scaleX(1) scaleY(1); }
+      25% { transform: scaleX(0.85) scaleY(1.15); }
+      50% { transform: scaleX(1.15) scaleY(0.9); }
+      75% { transform: scaleX(0.9) scaleY(1.1); }
+    }
+    .fire-flame {
+      animation: flicker 0.15s infinite;
+      transform-origin: bottom center;
+    }
+
+    /* Smoke Particles simulation */
+    .smoke-particle {
+      position: absolute;
+      background: rgba(220, 220, 220, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: riseUp 2s forwards ease-out;
+      filter: blur(2px);
+    }
+    @keyframes riseUp {
+      0% { transform: translateY(0) scale(0.6); opacity: 0.7; }
+      100% { transform: translateY(-180px) translateX(var(--tx)) scale(2.5); opacity: 0; }
+    }
+
+    /* Tube glass deformation styling */
+    .deformed-tube-glass {
+      border-bottom-left-radius: 35% 85% !important;
+      border-bottom-right-radius: 65% 55% !important;
+      transform: skewX(-3deg) scaleY(1.03);
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.5));
+      transition: all 1.5s ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Header -->
+  <header class="border-b border-slate-700/50 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20 flex items-center justify-center">
+        <i class="fa-solid fa-flask-vial text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">
+          PHÒNG THÍ NGHIỆM HÓA HỌC ẢO CHUẨN XÁC
+        </h1>
+        <p class="text-xs text-slate-400">Mô phỏng chính xác & chú thích chi tiết các phản ứng</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-2">
+      <span class="px-3 py-1 bg-slate-800 text-slate-300 text-xs rounded-full border border-slate-700">
+        <i class="fa-solid fa-square-poll-horizontal text-emerald-400 mr-1.5 animate-pulse"></i>Lời giải chuẩn SGK
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Left Column: Selection & Controls (4 Cols) -->
+    <section class="lg:col-span-4 flex flex-col space-y-6">
+      
+      <!-- Experiment Selector Box -->
+      <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 backdrop-blur-sm">
+        <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+          <i class="fa-solid fa-vials text-indigo-400 mr-2"></i>Chọn bài thí nghiệm
+        </h2>
+        <div class="space-y-3">
+          <!-- Button Exp 1 -->
+          <button id="btn-exp1" onclick="switchExperiment(1)" class="w-full text-left p-4 rounded-xl transition duration-300 border bg-gradient-to-r from-indigo-950/40 to-slate-900/50 border-indigo-500/30 text-indigo-200 shadow-md shadow-indigo-950/20 relative overflow-hidden group">
+            <div class="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+            <div class="flex items-start space-x-3 relative z-10">
+              <span class="flex items-center justify-center bg-indigo-500 text-white font-bold w-6 h-6 rounded-lg text-xs mt-0.5">1</span>
+              <div>
+                <h3 class="font-semibold text-sm">Magnesium + Oxygen</h3>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">Mg cháy sáng chói trong không khí sinh ra tia cực tím (tử ngoại) và chất bột MgO trắng.</p>
+              </div>
+            </div>
+          </button>
+
+          <!-- Button Exp 2 -->
+          <button id="btn-exp2" onclick="switchExperiment(2)" class="w-full text-left p-4 rounded-xl transition duration-300 border bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200 group">
+            <div class="flex items-start space-x-3">
+              <span class="flex items-center justify-center bg-slate-800 text-slate-400 group-hover:bg-slate-700 group-hover:text-slate-200 font-bold w-6 h-6 rounded-lg text-xs mt-0.5">2</span>
+              <div>
+                <h3 class="font-semibold text-sm">Nhôm + Lưu huỳnh</h3>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2">Phản ứng tự tỏa nhiệt cực mạnh làm biến dạng đáy ống nghiệm, lưu huỳnh thăng hoa bám vàng thành ống.</p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Preparation & Procedures -->
+      <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 backdrop-blur-sm flex-1 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+            <i class="fa-solid fa-list-check text-sky-400 mr-2"></i>Hướng dẫn thực hành
+          </h2>
+          
+          <!-- Prep content for Exp 1 -->
+          <div id="prep-exp1" class="space-y-4">
+            <div class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/80">
+              <span class="text-xs font-semibold text-indigo-400 block mb-1">HÓA CHẤT & DỤNG CỤ</span>
+              <p class="text-xs text-slate-300">Dây Magnesium (Mg), kẹp sắt, đèn cồn, diêm quẹt.</p>
+            </div>
+            
+            <div class="space-y-3">
+              <span class="text-xs font-semibold text-slate-400 block">CÁC BƯỚC THỰC HIỆN:</span>
+              
+              <div id="step-1-1" class="flex items-start space-x-3 p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+                <span class="w-5 h-5 flex items-center justify-center bg-indigo-500/30 rounded text-xs text-indigo-300 font-bold mt-0.5">1</span>
+                <p class="text-xs text-slate-300">Nhấn nút <strong class="text-indigo-400">"Châm lửa"</strong> để thắp sáng đèn cồn.</p>
+              </div>
+
+              <div id="step-1-2" class="flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50">
+                <span class="w-5 h-5 flex items-center justify-center bg-slate-800 rounded text-xs text-slate-400 font-bold mt-0.5">2</span>
+                <p class="text-xs text-slate-300">Nhấn giữ nút <strong class="text-emerald-400">"Đưa dây Mg vào lửa"</strong> để tiến hành đốt.</p>
+              </div>
+
+              <div id="step-1-3" class="flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50">
+                <span class="w-5 h-5 flex items-center justify-center bg-slate-800 rounded text-xs text-slate-400 font-bold mt-0.5">3</span>
+                <p class="text-xs text-slate-300">Quan sát ánh sáng trắng giàu tia tử ngoại và chất bột rắn màu trắng ($MgO$).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prep content for Exp 2 -->
+          <div id="prep-exp2" class="space-y-4 hidden">
+            <div class="bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/80">
+              <span class="text-xs font-semibold text-emerald-400 block mb-1">HÓA CHẤT & DỤNG CỤ</span>
+              <p class="text-xs text-slate-300">Bột nhôm (Al), bột lưu huỳnh (S), ống nghiệm chịu nhiệt, kẹp gỗ, đèn cồn.</p>
+            </div>
+            
+            <div class="space-y-3">
+              <span class="text-xs font-semibold text-slate-400 block">CÁC BƯỚC THỰC HIỆN:</span>
+              
+              <div id="step-2-1" class="flex items-start space-x-3 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                <span class="w-5 h-5 flex items-center justify-center bg-emerald-500/30 rounded text-xs text-emerald-300 font-bold mt-0.5">1</span>
+                <p class="text-xs text-slate-300">Nhấn <strong class="text-yellow-400">"Trộn bột Al + S"</strong> (tỷ lệ khối lượng 1:2).</p>
+              </div>
+
+              <div id="step-2-2" class="flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50">
+                <span class="w-5 h-5 flex items-center justify-center bg-slate-800 rounded text-xs text-slate-400 font-bold mt-0.5">2</span>
+                <p class="text-xs text-slate-300">Nhấn <strong class="text-orange-400">"Xúc hỗn hợp vào ống nghiệm"</strong>.</p>
+              </div>
+
+              <div id="step-2-3" class="flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50">
+                <span class="w-5 h-5 flex items-center justify-center bg-slate-800 rounded text-xs text-slate-400 font-bold mt-0.5">3</span>
+                <p class="text-xs text-slate-300">Nhấn <strong class="text-teal-400">"Châm đèn cồn"</strong>.</p>
+              </div>
+
+              <div id="step-2-4" class="flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50">
+                <span class="w-5 h-5 flex items-center justify-center bg-slate-800 rounded text-xs text-slate-400 font-bold mt-0.5">4</span>
+                <p class="text-xs text-slate-300">Nhấn giữ <strong class="text-purple-400">"Đun nóng"</strong> để theo dõi hiện tượng cháy nóng chảy, lưu huỳnh thăng hoa và biến dạng ống nghiệm.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset Button inside left column -->
+        <div class="mt-6 pt-4 border-t border-slate-800">
+          <button onclick="resetLab()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-arrow-rotate-left"></i>
+            <span>Thiết lập lại thí nghiệm</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center & Right Column Combined (8 Cols): Virtual Lab Stage and Observations -->
+    <section class="lg:col-span-8 flex flex-col space-y-6">
+      
+      <!-- Stage Box -->
+      <div class="bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden relative min-h-[480px] flex flex-col justify-between backdrop-blur-sm shadow-xl shadow-black/30">
+        
+        <!-- Top Status Bar -->
+        <div class="bg-slate-950/50 px-5 py-3 border-b border-slate-800/80 flex justify-between items-center text-xs">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="font-medium text-slate-300 tracking-wide uppercase">Khu vực bàn phản ứng ảo</span>
+          </div>
+          <div class="flex space-x-2">
+            <span class="text-slate-400"><i class="fa-regular fa-eye mr-1"></i> Trạng thái phản ứng:</span>
+            <span id="txt-status" class="font-bold text-amber-400">Sẵn sàng thực hành</span>
+          </div>
+        </div>
+
+        <!-- Simulated Visual Display Stage -->
+        <div id="stage-viewport" class="relative flex-1 w-full bg-slate-950/40 flex items-center justify-center overflow-hidden min-h-[380px]">
+          
+          <!-- Canvas Background Grid -->
+          <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:30px_30px]"></div>
+
+          <!-- ================= EXPERIMENT 1 VIEWPORT ================= -->
+          <div id="view-exp1" class="absolute inset-0 flex items-center justify-center w-full h-full">
+            
+            <!-- Bunsen Burner & Fire (Exp 1) -->
+            <div id="burner-exp1" class="absolute bottom-10 left-[60%] -translate-x-1/2 flex flex-col items-center z-10 transition-transform duration-1000">
+              <!-- Flame container -->
+              <div id="flame-exp1" class="h-20 w-16 mb-[-10px] relative hidden">
+                <!-- Outer fire -->
+                <div class="fire-flame absolute bottom-0 left-1/2 -translate-x-1/2 w-10 h-16 bg-gradient-to-t from-orange-600 via-amber-400 to-transparent rounded-full opacity-80 filter blur-[1px]"></div>
+                <!-- Inner fire -->
+                <div class="fire-flame absolute bottom-0 left-1/2 -translate-x-1/2 w-6 h-10 bg-gradient-to-t from-blue-700 via-sky-400 to-transparent rounded-full opacity-90"></div>
+              </div>
+              
+              <!-- Alcohol Burner Cup -->
+              <div class="w-20 h-16 bg-gradient-to-b from-sky-200/80 to-sky-100/40 border border-white/20 rounded-t-3xl rounded-b-lg flex flex-col items-center justify-end shadow-inner relative">
+                <!-- Wick holder -->
+                <div class="w-6 h-5 bg-slate-700 border-t-2 border-slate-500 absolute -top-5 rounded-t-sm flex items-center justify-center">
+                  <div class="w-2 h-4 bg-slate-300"></div>
+                </div>
+                <!-- Alcohol inside -->
+                <div class="w-full h-[65%] bg-blue-400/40 rounded-b-md absolute bottom-0"></div>
+                <span class="text-[9px] font-mono font-bold text-slate-800/80 bg-white/50 px-1 py-0.5 rounded mb-2 z-10">C₂H₅OH</span>
+              </div>
+              <div class="w-24 h-2 bg-slate-800 rounded-full shadow-md"></div>
+            </div>
+
+            <!-- Tong and Magnesium Ribbon (Exp 1) -->
+            <div id="tong-container" class="absolute left-10 top-24 transition-all duration-700 ease-out z-20" style="transform: translate(0px, 0px);">
+              <!-- Iron Tong -->
+              <svg width="220" height="90" viewBox="0 0 220 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20 C60 20, 100 45, 160 45" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <path d="M10 70 C60 70, 100 45, 160 45" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="120" cy="45" r="4.5" fill="#475569"/>
+                <path d="M160 45 Q175 40 190 44" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                <path d="M160 45 Q175 50 190 46" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+                
+                <foreignObject x="180" y="22" width="40" height="60">
+                  <div id="magnesium-ribbon" class="w-3.5 h-12 bg-gradient-to-r from-slate-300 via-slate-400 to-slate-200 border border-slate-400/50 rounded-sm origin-top transition-all duration-500"></div>
+                </foreignObject>
+              </svg>
+            </div>
+
+            <!-- Giant Glow Flash effect overlay (Extremely bright UV light emission) -->
+            <div id="magnesium-flash" class="absolute inset-0 bg-white/90 opacity-0 transition-opacity duration-300 pointer-events-none z-30"></div>
+
+          </div>
+
+          <!-- ================= EXPERIMENT 2 VIEWPORT ================= -->
+          <div id="view-exp2" class="absolute inset-0 flex items-center justify-center w-full h-full hidden">
+            
+            <!-- Chemical Powders Table (Left side) -->
+            <div id="powder-bench" class="absolute bottom-8 left-8 flex space-x-6 z-10">
+              <div class="flex flex-col items-center">
+                <div class="w-16 h-12 bg-slate-800/80 border border-slate-700 rounded-t-lg rounded-b-md relative flex items-center justify-center overflow-hidden">
+                  <div id="powder-al-level" class="absolute bottom-0 w-full h-6 bg-slate-400 rounded-b-md"></div>
+                  <span class="text-[10px] font-bold text-slate-300 z-10">Bột Al</span>
+                </div>
+                <div class="w-20 h-1.5 bg-slate-900 rounded-full mt-1"></div>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <div class="w-16 h-12 bg-slate-800/80 border border-slate-700 rounded-t-lg rounded-b-md relative flex items-center justify-center overflow-hidden">
+                  <div id="powder-s-level" class="absolute bottom-0 w-full h-6 bg-yellow-400 rounded-b-md"></div>
+                  <span class="text-[10px] font-bold text-slate-800 z-10">Bột S</span>
+                </div>
+                <div class="w-20 h-1.5 bg-slate-900 rounded-full mt-1"></div>
+              </div>
+
+              <div class="flex flex-col items-center justify-end">
+                <div class="w-20 h-6 bg-sky-200/20 border border-white/20 rounded-b-full relative overflow-hidden">
+                  <div id="mixed-powder" class="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-3 bg-gradient-to-r from-slate-400 via-yellow-400 to-slate-300 rounded-t-full hidden"></div>
+                </div>
+                <span class="text-[9px] text-slate-400 mt-1">Đĩa trộn Al+S</span>
+              </div>
+            </div>
+
+            <!-- Test Tube & Rack Set (Center/Right) -->
+            <div id="test-tube-system" class="absolute bottom-10 right-24 flex flex-col items-center z-20">
+              
+              <div class="relative w-44 h-80">
+                <div class="absolute left-6 bottom-0 w-2.5 h-72 bg-slate-600 rounded-t-full"></div>
+                
+                <div class="absolute left-6 top-24 w-16 h-4 bg-slate-500 rounded-r flex items-center justify-end">
+                  <div class="w-6 h-6 bg-slate-700 rounded-full mr-1 flex items-center justify-center border border-slate-500"></div>
+                </div>
+
+                <!-- Test Tube clamped (with deformation support) -->
+                <div id="test-tube" class="absolute left-14 top-14 w-12 h-44 origin-top-left rotate-[15deg] transition-all duration-700">
+                  <!-- Glass body -->
+                  <div id="test-tube-glass" class="w-10 h-40 bg-white/10 border-2 border-white/30 rounded-b-full relative overflow-hidden backdrop-blur-sm shadow-inner transition-all duration-1000">
+                    <!-- Glass rim lip -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-2 bg-white/40 rounded-t-sm"></div>
+                    
+                    <!-- Yellow sublimated sulfur coating on middle-upper wall (Thăng hoa màu vàng) -->
+                    <div id="sulfur-sublimated" class="absolute top-10 left-0 right-0 h-12 bg-yellow-400/0 rounded-md filter blur-[1px] transition-all duration-1000 pointer-events-none"></div>
+                    
+                    <!-- Inside content -->
+                    <div id="test-tube-content" class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-r from-slate-400/80 via-yellow-300/80 to-slate-400/80 rounded-b-full hidden"></div>
+                    
+                    <!-- Glowing reaction nucleus -->
+                    <div id="reaction-nucleus" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-orange-600 filter blur-sm opacity-0 scale-50 transition-all duration-300"></div>
+                  </div>
+                </div>
+
+                <div class="absolute left-0 bottom-0 w-24 h-3 bg-slate-800 border border-slate-700 rounded shadow-md"></div>
+              </div>
+            </div>
+
+            <!-- Alcohol Burner (Exp 2) -->
+            <div id="burner-exp2" class="absolute bottom-10 left-[42%] -translate-x-1/2 flex flex-col items-center z-10">
+              <div id="flame-exp2" class="h-16 w-12 mb-[-10px] relative hidden">
+                <div class="fire-flame absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-12 bg-gradient-to-t from-orange-600 via-amber-400 to-transparent rounded-full opacity-80 filter blur-[1px]"></div>
+                <div class="fire-flame absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-8 bg-gradient-to-t from-blue-700 via-sky-400 to-transparent rounded-full opacity-90"></div>
+              </div>
+              <div class="w-16 h-12 bg-gradient-to-b from-sky-200/60 to-sky-100/30 border border-white/20 rounded-t-2xl rounded-b-md flex flex-col items-center justify-end relative">
+                <div class="w-5 h-4 bg-slate-700 absolute -top-4 rounded-t-sm flex items-center justify-center">
+                  <div class="w-2 h-3 bg-slate-300"></div>
+                </div>
+                <div class="w-full h-[60%] bg-blue-400/30 rounded-b-md absolute bottom-0"></div>
+              </div>
+              <div class="w-20 h-2 bg-slate-800 rounded-full shadow-md"></div>
+            </div>
+
+          </div>
+
+          <!-- Fire Extinguisher Emergency button -->
+          <div class="absolute top-4 right-4 z-20">
+            <button onclick="emergencyReset()" class="bg-red-500/20 hover:bg-red-500/40 border border-red-500/40 text-red-300 text-xs px-3 py-1.5 rounded-lg flex items-center space-x-1.5 transition-all duration-300 active:scale-95 shadow-md">
+              <i class="fa-solid fa-fire-extinguisher"></i>
+              <span>Khẩn cấp: Tắt lửa</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Interactive Dashboard Area (Bottom Control Buttons) -->
+        <div class="bg-slate-900/80 border-t border-slate-800 p-4 flex flex-wrap gap-4 items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-slate-400">Các nút thao tác nhanh:</span>
+          </div>
+
+          <!-- Controls for EXP 1 -->
+          <div id="controls-exp1" class="flex flex-wrap gap-3">
+            <button id="btn-fire-1" onclick="igniteExp1()" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-amber-500/20">
+              <i class="fa-solid fa-fire"></i>
+              <span>Châm lửa đèn cồn</span>
+            </button>
+            <button id="btn-burn-1" onmousedown="startBurnExp1()" onmouseup="stopBurnExp1()" onmouseleave="stopBurnExp1()" ontouchstart="startBurnExp1()" ontouchend="stopBurnExp1()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-not-allowed font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 border border-slate-700" disabled>
+              <i class="fa-solid fa-hand-pointer"></i>
+              <span>Nhấn giữ: Đưa dây Mg vào lửa</span>
+            </button>
+          </div>
+
+          <!-- Controls for EXP 2 -->
+          <div id="controls-exp2" class="flex flex-wrap gap-3 hidden">
+            <button id="btn-mix-2" onclick="mixPowderExp2()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-emerald-500/20">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>1. Trộn bột Al + S</span>
+            </button>
+            <button id="btn-fill-2" onclick="fillTubeExp2()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300" disabled>
+              <i class="fa-solid fa-spoon"></i>
+              <span>2. Xúc hỗn hợp vào ống nghiệm</span>
+            </button>
+            <button id="btn-fire-2" onclick="igniteExp2()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300" disabled>
+              <i class="fa-solid fa-fire"></i>
+              <span>3. Châm đèn cồn</span>
+            </button>
+            <button id="btn-heat-2" onmousedown="startBurnExp2()" onmouseup="stopBurnExp2()" onmouseleave="stopBurnExp2()" ontouchstart="startBurnExp2()" ontouchend="stopBurnExp2()" class="bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-not-allowed border border-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300" disabled>
+              <i class="fa-solid fa-hourglass-half"></i>
+              <span>4. Nhấn giữ: Đun nóng hỗn hợp</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Observation Notebook & Equation Review (Grid Layout) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Sổ tay hiện tượng thí nghiệm -->
+        <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 backdrop-blur-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center">
+              <i class="fa-solid fa-book-open text-amber-400 mr-2"></i>Sổ tay quan sát hiện tượng
+            </h2>
+            <div id="observation-text" class="text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 min-h-[140px] flex items-center justify-center italic text-center">
+              Vui lòng thực hành thao tác thí nghiệm bên trên để ghi chép lại hiện tượng tương ứng xảy ra tại đây.
+            </div>
+          </div>
+          
+          <div id="equation-display" class="mt-4 pt-4 border-t border-slate-800 hidden">
+            <span class="text-xs font-semibold text-indigo-400 block mb-1.5">Phương trình phản ứng & Chú thích các chất:</span>
+            <div id="equation-content" class="bg-slate-950/60 p-4 rounded-lg border border-slate-800 font-sans text-xs flex flex-col space-y-3">
+              <span>Đang chờ phản ứng xảy ra...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trắc nghiệm củng cố kiến thức nhanh -->
+        <div class="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 backdrop-blur-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center">
+              <i class="fa-solid fa-circle-question text-emerald-400 mr-2"></i>Câu hỏi củng cố kiến thức chuẩn
+            </h2>
+            
+            <div id="quiz-container">
+              <p id="quiz-question" class="text-xs text-slate-200 font-medium mb-3">
+                Sản phẩm màu trắng sinh ra khi đốt cháy sợi dây Magnesium ngoài không khí là chất gì?
+              </p>
+              
+              <div class="space-y-2" id="quiz-options">
+                <button onclick="checkAnswer(0)" class="w-full text-left text-xs bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700/60 p-2.5 rounded-lg transition duration-200 text-slate-300 flex items-center">
+                  <span class="w-5 h-5 flex items-center justify-center bg-slate-900 rounded-full mr-2 text-[10px] font-bold">A</span>
+                  <span id="opt-0">Chất khí Magnesium oxide (MgO)</span>
+                </button>
+                <button onclick="checkAnswer(1)" class="w-full text-left text-xs bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700/60 p-2.5 rounded-lg transition duration-200 text-slate-300 flex items-center">
+                  <span class="w-5 h-5 flex items-center justify-center bg-slate-900 rounded-full mr-2 text-[10px] font-bold">B</span>
+                  <span id="opt-1">Chất bột màu trắng Magnesium hydroxide (Mg(OH)₂)</span>
+                </button>
+                <button onclick="checkAnswer(2)" class="w-full text-left text-xs bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700/60 p-2.5 rounded-lg transition duration-200 text-slate-300 flex items-center">
+                  <span class="w-5 h-5 flex items-center justify-center bg-slate-900 rounded-full mr-2 text-[10px] font-bold">C</span>
+                  <span id="opt-2">Chất rắn/bột màu trắng Magnesium oxide (MgO)</span>
+                </button>
+              </div>
+              
+              <div id="quiz-feedback" class="mt-3 p-2.5 rounded-lg text-[11px] hidden"></div>
+            </div>
+          </div>
+          
+          <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-400">
+            <span>Tự học & Phát triển tư duy</span>
+            <button onclick="nextQuiz()" class="text-indigo-400 hover:text-indigo-300 flex items-center space-x-1 font-semibold">
+              <span>Đổi câu hỏi</span> <i class="fa-solid fa-chevron-right text-[8px]"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/60 bg-slate-950/40 py-4 text-center text-xs text-slate-500">
+    <p>© 2026 Mô phỏng tương tác hóa học SGK Kết nối tri thức - Bản quyền thuộc về Gemini Virtual Lab</p>
+  </footer>
+
+  <!-- Audio Effects (Synthesized using Web Audio API to prevent asset-loading issues) -->
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      
+      if (type === 'ignite') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+        gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+        osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12); 
+        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } else if (type === 'fail') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'fizz') {
+        const bufferSize = audioCtx.sampleRate * 0.4;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const noiseFilter = audioCtx.createBiquadFilter();
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 1000;
+        
+        const noiseGain = audioCtx.createGain();
+        noiseGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+        
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(audioCtx.destination);
+        noise.start();
+      }
+    }
+  </script>
+
+  <!-- Simulation Engine State & Logic -->
+  <script>
+    // State Tracking
+    let currentExp = 1; 
+    let isFlameLit = false;
+    let isReactionComplete = false;
+    let isHeating = false;
+    let heatTimer = null;
+    let heatProgress = 0; 
+
+    // Exp 2 state flow
+    let isExp2Mixed = false;
+    let isExp2Filled = false;
+
+    // Quiz Questions Database
+    const quizData = [
+      {
+        exp: 1,
+        question: "Dây Magnesium cháy ngoài không khí tỏa ra một lượng nhiệt cực mạnh kèm hiện tượng quang học đặc thù nào?",
+        options: [
+          "Ánh sáng yếu ớt màu đỏ sẫm",
+          "Dây cháy phát ra ánh sáng sáng chói, rất giàu tia cực tím (tử ngoại)",
+          "Không có ánh sáng phát ra, chỉ có khói đen"
+        ],
+        correct: 1,
+        feedback: "Chính xác! Phản ứng cháy của Mg tỏa ra nhiệt lượng rất cao ($1202,4\\text{ kJ}$) và bức xạ ra ngọn lửa sáng chói mắt chứa nhiều tia tử ngoại cực mạnh."
+      },
+      {
+        exp: 1,
+        question: "Trong phương trình: 2Mg(s) + O2(g) -> 2MgO(s), ký hiệu (s) và (g) thể hiện điều gì?",
+        options: [
+          "(s) là chất rắn (solid), (g) là chất khí (gas)",
+          "(s) là chất lỏng (solution), (g) là chất rắn",
+          "(s) là chất khí (steam), (g) là chất kết tủa"
+        ],
+        correct: 0,
+        feedback: "Đúng! Trong quy ước quốc tế, (s) đại diện cho 'solid' (chất rắn) và (g) đại diện cho 'gas' (chất khí)."
+      },
+      {
+        exp: 2,
+        question: "Chất rắn màu đen thu được ở đáy ống nghiệm sau khi kết thúc phản ứng giữa Al và S là gì?",
+        options: [
+          "Lưu huỳnh thăng hoa màu vàng nguyên chất",
+          "Muối Aluminium sulfide - Al₂S₃",
+          "Aluminium oxide màu trắng"
+        ],
+        correct: 1,
+        feedback: "Chính xác! Hỗn hợp nhôm và lưu huỳnh đun nóng phản ứng hóa hợp mạnh sinh ra chất rắn màu đen Aluminium sulfide ($Al_2S_3$)."
+      },
+      {
+        exp: 2,
+        question: "Tại sao đáy ống nghiệm chứa hỗn hợp Al + S lại bị biến dạng sau khi kết thúc phản ứng?",
+        options: [
+          "Do tác dụng cơ học từ thìa xúc hóa chất",
+          "Do phản ứng hóa hợp thu nhiệt mạnh làm co rút thủy tinh",
+          "Do phản ứng tỏa nhiệt cực lớn làm mềm và méo mó lớp thủy tinh chịu nhiệt"
+        ],
+        correct: 2,
+        feedback: "Tuyệt vời! Phản ứng giữa Al và S tỏa nhiệt lượng cực lớn cục bộ tại đáy ống nghiệm, làm mềm thủy tinh dẫn đến biến dạng méo mó rõ rệt."
+      }
+    ];
+    let currentQuizIndex = 0;
+
+    // Initialize
+    window.onload = function() {
+      resetLab();
+    };
+
+    // Switch between Experiment 1 and 2
+    function switchExperiment(id) {
+      if (currentExp === id) return;
+      currentExp = id;
+      
+      const btn1 = document.getElementById('btn-exp1');
+      const btn2 = document.getElementById('btn-exp2');
+      const view1 = document.getElementById('view-exp1');
+      const view2 = document.getElementById('view-exp2');
+      const prep1 = document.getElementById('prep-exp1');
+      const prep2 = document.getElementById('prep-exp2');
+      const ctrl1 = document.getElementById('controls-exp1');
+      const ctrl2 = document.getElementById('controls-exp2');
+
+      if (id === 1) {
+        btn1.className = "w-full text-left p-4 rounded-xl transition duration-300 border bg-gradient-to-r from-indigo-950/40 to-slate-900/50 border-indigo-500/30 text-indigo-200 shadow-md shadow-indigo-950/20 relative overflow-hidden group";
+        btn2.className = "w-full text-left p-4 rounded-xl transition duration-300 border bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200 group";
+        view1.classList.remove('hidden');
+        view2.classList.add('hidden');
+        prep1.classList.remove('hidden');
+        prep2.classList.add('hidden');
+        ctrl1.classList.remove('hidden');
+        ctrl2.classList.add('hidden');
+      } else {
+        btn2.className = "w-full text-left p-4 rounded-xl transition duration-300 border bg-gradient-to-r from-emerald-950/40 to-slate-900/50 border-emerald-500/30 text-emerald-200 shadow-md shadow-emerald-950/20 relative overflow-hidden group";
+        btn1.className = "w-full text-left p-4 rounded-xl transition duration-300 border bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200 group";
+        view2.classList.remove('hidden');
+        view1.classList.add('hidden');
+        prep2.classList.remove('hidden');
+        prep1.classList.add('hidden');
+        ctrl2.classList.remove('hidden');
+        ctrl1.classList.add('hidden');
+      }
+
+      resetLab();
+      loadQuizForExp(id);
+    }
+
+    // Reset Lab State
+    function resetLab() {
+      stopBurnExp1();
+      stopBurnExp2();
+      
+      isFlameLit = false;
+      isReactionComplete = false;
+      heatProgress = 0;
+
+      // Reset Exp 1 Elements
+      document.getElementById('flame-exp1').classList.add('hidden');
+      const ribbon = document.getElementById('magnesium-ribbon');
+      ribbon.className = "w-3.5 h-12 bg-gradient-to-r from-slate-300 via-slate-400 to-slate-200 border border-slate-400/50 rounded-sm origin-top transition-all duration-500";
+      ribbon.style.boxShadow = "none";
+      
+      const tong = document.getElementById('tong-container');
+      tong.style.transform = "translate(0px, 0px)";
+
+      // Reset Exp 2 Elements
+      isExp2Mixed = false;
+      isExp2Filled = false;
+      document.getElementById('flame-exp2').classList.add('hidden');
+      document.getElementById('mixed-powder').classList.add('hidden');
+      document.getElementById('test-tube-content').classList.add('hidden');
+      document.getElementById('test-tube-content').className = "absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-r from-slate-400/80 via-yellow-300/80 to-slate-400/80 rounded-b-full hidden";
+      document.getElementById('reaction-nucleus').style.opacity = "0";
+      document.getElementById('reaction-nucleus').style.transform = "translateX(-50%) scale(0.5)";
+      
+      // Reset sublimation yellow layer and glass melting deformation
+      const glass = document.getElementById('test-tube-glass');
+      glass.className = "w-10 h-40 bg-white/10 border-2 border-white/30 rounded-b-full relative overflow-hidden backdrop-blur-sm shadow-inner transition-all duration-1000";
+      document.getElementById('sulfur-sublimated').className = "absolute top-10 left-0 right-0 h-12 bg-yellow-400/0 rounded-md filter blur-[1px] transition-all duration-1000 pointer-events-none";
+
+      updateButtonStates();
+
+      // Set default text status
+      document.getElementById('txt-status').innerText = "Sẵn sàng thực hành";
+      document.getElementById('txt-status').className = "font-bold text-amber-400";
+      
+      // Notebook resets
+      document.getElementById('observation-text').innerText = "Vui lòng thực hành thao tác thí nghiệm bên trên để ghi chép lại hiện tượng tương ứng xảy ra tại đây.";
+      document.getElementById('observation-text').className = "text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 min-h-[140px] flex items-center justify-center italic text-center";
+      document.getElementById('equation-display').classList.add('hidden');
+
+      loadQuizForExp(currentExp);
+    }
+
+    // Update state-based controls dynamically
+    function updateButtonStates() {
+      if (currentExp === 1) {
+        const btnFire1 = document.getElementById('btn-fire-1');
+        const btnBurn1 = document.getElementById('btn-burn-1');
+        
+        if (isFlameLit) {
+          btnFire1.innerText = "Đền cồn đang cháy";
+          btnFire1.className = "bg-orange-700/50 text-orange-300 border border-orange-500/30 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-not-allowed";
+          btnFire1.disabled = true;
+
+          btnBurn1.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-emerald-500/20 cursor-pointer";
+          btnBurn1.disabled = false;
+          
+          setStepActive(1, 2);
+        } else {
+          btnFire1.innerHTML = '<i class="fa-solid fa-fire"></i> <span>Châm lửa đèn cồn</span>';
+          btnFire1.className = "bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-amber-500/20";
+          btnFire1.disabled = false;
+
+          btnBurn1.className = "bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300";
+          btnBurn1.disabled = true;
+          
+          setStepActive(1, 1);
+        }
+      } else {
+        const btnMix = document.getElementById('btn-mix-2');
+        const btnFill = document.getElementById('btn-fill-2');
+        const btnFire2 = document.getElementById('btn-fire-2');
+        const btnHeat2 = document.getElementById('btn-heat-2');
+
+        if (!isExp2Mixed) {
+          btnMix.className = "bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-emerald-500/20 cursor-pointer";
+          btnMix.disabled = false;
+          btnFill.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl";
+          btnFill.disabled = true;
+          btnFire2.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl";
+          btnFire2.disabled = true;
+          btnHeat2.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl";
+          btnHeat2.disabled = true;
+
+          setStepActive(2, 1);
+        }
+        else if (isExp2Mixed && !isExp2Filled) {
+          btnMix.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl";
+          btnMix.disabled = true;
+          btnFill.className = "bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-amber-500/20 cursor-pointer";
+          btnFill.disabled = false;
+          btnFire2.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl";
+          btnFire2.disabled = true;
+          btnHeat2.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl";
+          btnHeat2.disabled = true;
+
+          setStepActive(2, 2);
+        }
+        else if (isExp2Filled && !isFlameLit) {
+          btnFill.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl";
+          btnFill.disabled = true;
+          btnFire2.className = "bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-orange-500/20 cursor-pointer";
+          btnFire2.disabled = false;
+          btnHeat2.className = "bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700 font-semibold text-xs px-5 py-2.5 rounded-xl";
+          btnHeat2.disabled = true;
+
+          setStepActive(2, 3);
+        }
+        else if (isFlameLit) {
+          btnFire2.innerText = "Đèn cồn đang cháy";
+          btnFire2.className = "bg-orange-700/50 text-orange-300 border border-orange-500/30 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-not-allowed";
+          btnFire2.disabled = true;
+
+          btnHeat2.className = "bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl flex items-center space-x-2 transition duration-300 shadow-lg shadow-purple-500/20 cursor-pointer";
+          btnHeat2.disabled = false;
+
+          setStepActive(2, 4);
+        }
+      }
+    }
+
+    // Highlighting current step helper
+    function setStepActive(exp, stepNum) {
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`step-${exp}-${i}`);
+        if (!el) continue;
+        if (i === stepNum) {
+          el.className = `flex items-start space-x-3 p-2 rounded-lg bg-${exp===1?'indigo':'emerald'}-500/10 border border-${exp===1?'indigo':'emerald'}-500/20`;
+        } else {
+          el.className = "flex items-start space-x-3 p-2 rounded-lg border border-transparent opacity-50";
+        }
+      }
+    }
+
+    // Emergency Flame Reset Function
+    function emergencyReset() {
+      isFlameLit = false;
+      document.getElementById('flame-exp1').classList.add('hidden');
+      document.getElementById('flame-exp2').classList.add('hidden');
+      stopBurnExp1();
+      stopBurnExp2();
+      updateButtonStates();
+      playSound('ignite');
+      document.getElementById('txt-status').innerText = "Đã dập tắt nguồn lửa";
+      document.getElementById('txt-status').className = "font-bold text-red-400";
+    }
+
+    /* ========================================================================= */
+    /* EXPERIMENT 1 LOGIC (Mg + O2)                                              */
+    /* ========================================================================= */
+    
+    function igniteExp1() {
+      isFlameLit = true;
+      document.getElementById('flame-exp1').classList.remove('hidden');
+      document.getElementById('txt-status').innerText = "Đèn cồn đã cháy - Hãy đưa dây Mg vào đốt";
+      document.getElementById('txt-status').className = "font-bold text-sky-400";
+      updateButtonStates();
+      playSound('ignite');
+    }
+
+    function startBurnExp1() {
+      if (!isFlameLit || isReactionComplete) return;
+      isHeating = true;
+      
+      const tong = document.getElementById('tong-container');
+      tong.style.transform = "translate(220px, 60px)";
+      document.getElementById('txt-status').innerText = "Đang nung nóng sợi dây Magnesium...";
+      document.getElementById('txt-status').className = "font-bold text-orange-400";
+
+      heatTimer = setTimeout(() => {
+        triggerMagnesiumBurn();
+      }, 1500);
+    }
+
+    function stopBurnExp1() {
+      if (!isHeating) return;
+      isHeating = false;
+      clearTimeout(heatTimer);
+      
+      if (!isReactionComplete) {
+        const tong = document.getElementById('tong-container');
+        tong.style.transform = "translate(0px, 0px)";
+        document.getElementById('txt-status').innerText = "Hạ nhiệt độ dây Magnesium";
+        document.getElementById('txt-status').className = "font-bold text-slate-300";
+      }
+    }
+
+    function triggerMagnesiumBurn() {
+      isReactionComplete = true;
+      playSound('fizz');
+      
+      // Flash screen white briefly (Tia tử ngoại rực sáng)
+      const flash = document.getElementById('magnesium-flash');
+      flash.style.opacity = "0.95";
+      
+      setTimeout(() => {
+        flash.style.opacity = "0";
+      }, 400);
+
+      // Change Ribbon to White Oxide ash
+      const ribbon = document.getElementById('magnesium-ribbon');
+      ribbon.className = "w-3.5 h-12 bg-white border border-slate-300 rounded-sm origin-top magnesium-glow";
+      ribbon.style.boxShadow = "0 0 25px #fff, 0 0 45px #fff, 0 0 60px #818cf8";
+
+      // Generate smoke
+      createSmoke(tongContainerCenter('magnesium-ribbon'));
+
+      // Complete Notebook
+      document.getElementById('observation-text').innerHTML = `
+        <div class="text-left space-y-2 w-full text-slate-200">
+          <p class="text-xs font-semibold text-indigo-400 uppercase tracking-wide flex items-center">
+            <i class="fa-solid fa-circle-check mr-1.5"></i>Kết quả quan sát:
+          </p>
+          <ul class="list-disc pl-4 space-y-1.5 text-[11px] text-slate-300">
+            <li>Dây Magnesium (<strong class="text-indigo-300">Mg</strong>) cháy cực kỳ mãnh liệt trong không khí với <span class="text-white font-bold underline decoration-indigo-400">ngọn lửa sáng chói lòa</span> (ánh sáng tỏa ra rất giàu tia tử ngoại).</li>
+            <li>Sau phản ứng, dây Magnesium bị phân rã hoàn toàn thành một lớp chất bột vụn màu trắng bám dính trên kẹp, đó là <strong class="text-emerald-400">Magnesium oxide (MgO)</strong>.</li>
+          </ul>
+        </div>
+      `;
+      document.getElementById('observation-text').className = "text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 min-h-[140px] flex items-center justify-start";
+      
+      // Detailed Equation Display with labels
+      document.getElementById('equation-display').classList.remove('hidden');
+      document.getElementById('equation-content').innerHTML = `
+        <div class="text-xs font-bold text-center text-indigo-300 tracking-wider py-1.5 border-b border-slate-800">
+          2Mg(s) + O₂(g) <span class="text-amber-400">⎯⎯t°⎯→</span> 2MgO(s) &nbsp;&nbsp;&nbsp; Δ<sub>r</sub>H°<sub>298</sub> = -1202,4 kJ
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-[10px] text-center text-slate-400">
+          <div class="border-r border-slate-800">
+            <strong class="text-indigo-200">Mg(s)</strong><br>Magnesium (Chất rắn)
+          </div>
+          <div class="border-r border-slate-800">
+            <strong class="text-sky-300">O₂(g)</strong><br>Oxygen (Chất khí)
+          </div>
+          <div>
+            <strong class="text-emerald-300">MgO(s)</strong><br>Magnesium oxide (Bột trắng)
+          </div>
+        </div>
+        <div class="text-[9px] text-slate-500 italic text-center pt-1">
+          * Phản ứng tỏa nhiệt mạnh sinh ra năng lượng nhiệt làm phát ra luồng ánh sáng giàu tia tử ngoại.
+        </div>
+      `;
+
+      document.getElementById('txt-status').innerText = "Phản ứng hoàn tất!";
+      document.getElementById('txt-status').className = "font-bold text-emerald-400";
+      playSound('success');
+      
+      setStepActive(1, 3);
+    }
+
+    // Helper to estimate smoke birth point
+    function tongContainerCenter(id) {
+      const el = document.getElementById(id);
+      const rect = el.getBoundingClientRect();
+      const viewportRect = document.getElementById('stage-viewport').getBoundingClientRect();
+      return {
+        x: rect.left - viewportRect.left + rect.width / 2,
+        y: rect.top - viewportRect.top + rect.height / 2
+      };
+    }
+
+    function createSmoke(coords) {
+      const parent = document.getElementById('stage-viewport');
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const particle = document.createElement('div');
+          particle.className = 'smoke-particle';
+          particle.style.left = `${coords.x}px`;
+          particle.style.top = `${coords.y}px`;
+          
+          const rX = (Math.random() - 0.5) * 80;
+          particle.style.setProperty('--tx', `${rX}px`);
+          
+          parent.appendChild(particle);
+          setTimeout(() => particle.remove(), 2000);
+        }, i * 150);
+      }
+    }
+
+
+    /* ========================================================================= */
+    /* EXPERIMENT 2 LOGIC (Al + S)                                               */
+    /* ========================================================================= */
+
+    function mixPowderExp2() {
+      isExp2Mixed = true;
+      playSound('fizz');
+      
+      const mixed = document.getElementById('mixed-powder');
+      mixed.classList.remove('hidden');
+
+      document.getElementById('powder-al-level').style.height = '3px';
+      document.getElementById('powder-s-level').style.height = '3px';
+
+      document.getElementById('txt-status').innerText = "Đã trộn đều bột Al và S theo tỷ lệ 1:2";
+      document.getElementById('txt-status').className = "font-bold text-sky-400";
+
+      updateButtonStates();
+    }
+
+    function fillTubeExp2() {
+      isExp2Filled = true;
+      playSound('fizz');
+
+      const tubeContent = document.getElementById('test-tube-content');
+      tubeContent.classList.remove('hidden');
+
+      document.getElementById('mixed-powder').classList.add('hidden');
+
+      document.getElementById('txt-status').innerText = "Hỗn hợp đã được nạp vào ống nghiệm!";
+      document.getElementById('txt-status').className = "font-bold text-sky-400";
+
+      updateButtonStates();
+    }
+
+    function igniteExp2() {
+      isFlameLit = true;
+      document.getElementById('flame-exp2').classList.remove('hidden');
+      document.getElementById('txt-status').innerText = "Đèn cồn đã sáng - Sẵn sàng đun nóng";
+      document.getElementById('txt-status').className = "font-bold text-sky-400";
+      
+      updateButtonStates();
+      playSound('ignite');
+    }
+
+    function startBurnExp2() {
+      if (!isFlameLit || isReactionComplete) return;
+      isHeating = true;
+      
+      const burner = document.getElementById('burner-exp2');
+      burner.style.transform = "translate(160px, -20px)";
+      
+      document.getElementById('txt-status').innerText = "Đang nung nóng đều ống nghiệm...";
+      document.getElementById('txt-status').className = "font-bold text-orange-400";
+
+      heatTimer = setInterval(() => {
+        heatProgress += 10;
+        playSound('ignite');
+        if (heatProgress >= 100) {
+          clearInterval(heatTimer);
+          triggerAlSReaction();
+        }
+      }, 350);
+    }
+
+    function stopBurnExp2() {
+      if (!isHeating) return;
+      isHeating = false;
+      clearInterval(heatTimer);
+      
+      if (!isReactionComplete) {
+        const burner = document.getElementById('burner-exp2');
+        burner.style.transform = "translate(0px, 0px)";
+        document.getElementById('txt-status').innerText = "Đã ngắt nguồn đun nóng";
+        document.getElementById('txt-status').className = "font-bold text-slate-300";
+      }
+    }
+
+    function triggerAlSReaction() {
+      isReactionComplete = true;
+      playSound('fizz');
+      
+      // Start intense core glow in test-tube
+      const core = document.getElementById('reaction-nucleus');
+      core.style.opacity = "1";
+      core.style.transform = "translateX(-50%) scale(1.6)";
+      
+      // 1. Thăng hoa lưu huỳnh màu vàng bám lên thành ống nghiệm
+      const sulfurSub = document.getElementById('sulfur-sublimated');
+      sulfurSub.className = "absolute top-10 left-0 right-0 h-12 bg-yellow-400/40 rounded-md filter blur-[1.5px] transition-all duration-[1500ms] pointer-events-none";
+
+      // 2. Biến đổi màu hỗn hợp thành chất rắn nóng chảy và cuối cùng nguội thành chất rắn màu đen
+      const tubeContent = document.getElementById('test-tube-content');
+      tubeContent.className = "absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-r from-neutral-850 via-zinc-950 to-neutral-900 rounded-b-full transition-colors duration-1000";
+
+      // 3. Biến dạng thủy tinh đáy ống nghiệm do nhiệt tỏa ra cực lớn (deformed-tube-glass)
+      const glass = document.getElementById('test-tube-glass');
+      glass.classList.add('deformed-tube-glass');
+
+      createSmoke(tongContainerCenter('test-tube'));
+
+      setTimeout(() => {
+        core.style.opacity = "0.15";
+      }, 2000);
+
+      // Complete Notebook for Exp 2
+      document.getElementById('observation-text').innerHTML = `
+        <div class="text-left space-y-2 w-full text-slate-200">
+          <p class="text-xs font-semibold text-emerald-400 uppercase tracking-wide flex items-center">
+            <i class="fa-solid fa-circle-check mr-1.5"></i>Kết quả quan sát:
+          </p>
+          <ul class="list-disc pl-4 space-y-1.5 text-[11px] text-slate-300">
+            <li>Hỗn hợp trong ống nghiệm cháy bùng nổ, nóng chảy sáng rực rỡ và tỏa nhiệt rất mạnh.</li>
+            <li>Sản phẩm phản ứng chuyển hóa hoàn toàn thành <strong class="text-zinc-300">chất rắn màu đen</strong> bám ở đáy ống nghiệm.</li>
+            <li>Có một lớp <span class="text-yellow-400 font-bold">hơi lưu huỳnh thăng hoa</span> bay lên bám vào thành ống tạo vệt màu vàng đặc trưng.</li>
+            <li><strong class="text-red-400">Đáy ống nghiệm bị biến dạng móp méo</strong> do nhiệt lượng cực cao phát ra từ phản ứng hóa học.</li>
+          </ul>
+        </div>
+      `;
+      document.getElementById('observation-text').className = "text-xs text-slate-300 leading-relaxed bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 min-h-[140px] flex items-center justify-start";
+      
+      // Detailed Equation with annotations & substance names
+      document.getElementById('equation-display').classList.remove('hidden');
+      document.getElementById('equation-content').innerHTML = `
+        <div class="text-xs font-bold text-center text-emerald-300 tracking-wider py-1.5 border-b border-slate-800">
+          2Al(s) + 3S(g) <span class="text-amber-400">⎯⎯t°⎯→</span> Al₂S₃(s)
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-[10px] text-center text-slate-400">
+          <div class="border-r border-slate-800">
+            <strong class="text-slate-300">Al(s)</strong><br>Aluminium / Nhôm<br>(Chất rắn)
+          </div>
+          <div class="border-r border-slate-800">
+            <strong class="text-yellow-400">S(g)</strong><br>Sulfur / Lưu huỳnh<br>(Chất khí thăng hoa)
+          </div>
+          <div>
+            <strong class="text-zinc-500">Al₂S₃(s)</strong><br>Aluminium sulfide<br>(Chất rắn màu đen)
+          </div>
+        </div>
+        <div class="text-[9px] text-slate-500 italic text-center pt-1">
+          * Lưu huỳnh bị thăng hoa bám vàng thành ống, còn đáy ống nghiệm bị co ngót và móp méo do sốc nhiệt cực đại.
+        </div>
+      `;
+
+      document.getElementById('txt-status').innerText = "Phản ứng hóa hợp hoàn tất!";
+      document.getElementById('txt-status').className = "font-bold text-emerald-400";
+      playSound('success');
+
+      setStepActive(2, 4);
+    }
+
+
+    /* ========================================================================= */
+    /* QUIZ SECTION                                                              */
+    /* ========================================================================= */
+    
+    function loadQuizForExp(expId) {
+      const filteredQuizzes = quizData.filter(q => q.exp === expId);
+      const randQuiz = filteredQuizzes[Math.floor(Math.random() * filteredQuizzes.length)];
+      
+      currentQuizIndex = quizData.indexOf(randQuiz);
+      
+      document.getElementById('quiz-question').innerText = randQuiz.question;
+      document.getElementById('opt-0').innerText = randQuiz.options[0];
+      document.getElementById('opt-1').innerText = randQuiz.options[1];
+      document.getElementById('opt-2').innerText = randQuiz.options[2];
+      
+      const optionsDivs = document.getElementById('quiz-options').children;
+      for (let i = 0; i < 3; i++) {
+        optionsDivs[i].className = "w-full text-left text-xs bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700/60 p-2.5 rounded-lg transition duration-200 text-slate-300 flex items-center";
+      }
+      
+      document.getElementById('quiz-feedback').classList.add('hidden');
+    }
+
+    function checkAnswer(selectedIdx) {
+      const quiz = quizData[currentQuizIndex];
+      const optionsDivs = document.getElementById('quiz-options').children;
+      const feedback = document.getElementById('quiz-feedback');
+      
+      if (selectedIdx === quiz.correct) {
+        optionsDivs[selectedIdx].className = "w-full text-left text-xs bg-emerald-500/10 border border-emerald-500/40 p-2.5 rounded-lg text-emerald-300 flex items-center";
+        feedback.className = "mt-3 p-2.5 rounded-lg text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
+        feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i> ${quiz.feedback}`;
+        feedback.classList.remove('hidden');
+        playSound('success');
+      } else {
+        optionsDivs[selectedIdx].className = "w-full text-left text-xs bg-red-500/10 border border-red-500/40 p-2.5 rounded-lg text-red-300 flex items-center";
+        feedback.className = "mt-3 p-2.5 rounded-lg text-[11px] bg-red-500/10 text-red-300 border border-red-500/20";
+        feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> <strong>Chưa chính xác:</strong> Hãy dựa vào phần giải thích hiện tượng và phương trình vừa hiển thị để chọn lại đáp án đúng nhất.`;
+        feedback.classList.remove('hidden');
+        playSound('fail');
+      }
+    }
+
+    function nextQuiz() {
+      loadQuizForExp(currentExp);
+    }
+  </script>
+</body>
+</html>
